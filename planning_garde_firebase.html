@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planning de Garde — CIS de Villars les Dombes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --c1:#7B0000;--c2:#A00000;--c3:#CC0000;--acc:#FF3B3B;
+  --eq1:#2A9D8F;--eq1l:#d4f1ee;--eq1d:#1a6b63;
+  --eq2:#E9C46A;--eq2l:#fdf3d8;--eq2d:#9c7d28;
+  --eq3:#E76F51;--eq3l:#fde8e1;--eq3d:#a03c20;
+  --eq4:#534AB7;--eq4l:#EEEDFE;--eq4d:#2e2870;
+  --bg:#1a0000;--surface:#2a0a0a;--surface2:#3a1010;
+  --border:#5a2020;--text:#f5e6e6;--text2:#c9a0a0;--text3:#8a5a5a;
+  --radius:10px;--radius-sm:6px;--shadow:0 2px 8px rgba(0,0,0,.4);
+}
+body{
+  background-color:#1a0000;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M40 70 C30 55 15 50 20 35 C25 20 35 25 30 10 C38 20 32 30 42 28 C38 40 50 38 45 55 Z' fill='%23cc000022'/%3E%3Cpath d='M60 65 C54 54 44 50 47 40 C50 30 57 33 54 22 C60 30 56 38 63 36 C60 45 68 44 65 55 Z' fill='%23ff330015'/%3E%3Cpath d='M20 65 C14 54 4 50 7 40 C10 30 17 33 14 22 C20 30 16 38 23 36 C20 45 28 44 25 55 Z' fill='%23ff330015'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(180,0,0,.08) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(180,0,0,.08) 40px);
+  color:var(--text);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  font-size:14px;
+}
+body::before{
+  content:'';
+  display:block;
+  height:5px;
+  background:linear-gradient(90deg,#7B0000,#FF3B3B,#FF8800,#FF3B3B,#7B0000);
+  position:fixed;top:0;left:0;right:0;z-index:999;
+}
+.app{max-width:820px;margin:0 auto;padding:1.5rem 1rem;padding-top:2rem;}
+h1{font-size:18px;font-weight:700;letter-spacing:-.3px;margin-bottom:1.5rem;display:flex;align-items:center;gap:10px;}
+h1 span.dot{width:10px;height:10px;border-radius:50%;background:var(--acc);display:inline-block;}
+
+/* SYNC STATUS */
+.sync-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600;}
+.sync-ok{background:#DCFCE7;color:#166534;}
+.sync-loading{background:#FEF3C7;color:#92400E;}
+.sync-error{background:#FEE2E2;color:#991B1B;}
+.sync-dot{width:7px;height:7px;border-radius:50%;}
+.sync-ok .sync-dot{background:#16a34a;animation:pulse 2s infinite;}
+.sync-loading .sync-dot{background:#d97706;animation:spin-fade 1s linear infinite;}
+.sync-error .sync-dot{background:#dc2626;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin-fade{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* SETUP CARD */
+.setup-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:1rem;}
+.setup-card{background:#1e0a0a;border:1px solid #5a2020;border-radius:12px;padding:2rem;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.setup-title{font-size:16px;font-weight:700;margin-bottom:.5rem;display:flex;align-items:center;gap:8px;}
+.setup-sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem;line-height:1.5;}
+.setup-step{background:var(--surface2);border-radius:8px;padding:12px 14px;margin-bottom:10px;font-size:13px;line-height:1.6;}
+.setup-step code{background:#0f0505;border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:12px;color:#FF9F9F;font-family:monospace;}
+.setup-input-row{display:flex;gap:8px;margin-top:14px;}
+.setup-input-row input{flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;outline:none;}
+.setup-input-row input:focus{border-color:#A5B4FC;}
+.setup-err{font-size:12px;color:#F87171;margin-top:6px;}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:1.5rem;background:var(--surface2);padding:4px;border-radius:var(--radius);width:fit-content;}
+.tab{padding:6px 14px;border-radius:7px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow);}
+.section{display:none;}.section.active{display:block;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1rem;box-shadow:var(--shadow);}
+.card-title{font-size:14px;font-weight:600;margin-bottom:.875rem;}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.875rem;}
+
+/* BADGES */
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;white-space:nowrap;}
+.b-eq1{background:var(--eq1l);color:var(--eq1d);}
+.b-eq2{background:var(--eq2l);color:var(--eq2d);}
+.b-eq3{background:var(--eq3l);color:var(--eq3d);}
+.b-eq4{background:var(--eq4l);color:var(--eq4d);}
+.b-semaine{background:#E0F2FE;color:#0369A1;}
+.b-weekend{background:#F3E8FF;color:#7E22CE;}
+.b-ok{background:#DCFCE7;color:#166534;}
+.b-warn{background:#FEF3C7;color:#92400E;}
+
+/* AVATAR */
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.av1{background:var(--eq1l);color:var(--eq1d);}
+.av2{background:var(--eq2l);color:var(--eq2d);}
+.av3{background:var(--eq3l);color:var(--eq3d);}
+.av4{background:var(--eq4l);color:var(--eq4d);}
+
+/* FORMS */
+label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px;font-weight:500;}
+select,input[type=text],input[type=date],input[type=time],input[type=password]{
+  width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text);font-size:13px;outline:none;
+  transition:border-color .15s;}
+select:focus,input:focus{border-color:#A5B4FC;}
+
+/* BUTTONS */
+.btn{padding:7px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;}
+.btn:hover{background:var(--surface2);}
+.btn-primary{background:var(--c3);color:#fff;border-color:var(--c3);}
+.btn-primary:hover{background:#a00000;}
+.btn-danger{color:#B91C1C;border-color:#FCA5A5;}
+.btn-danger:hover{background:#FEF2F2;}
+.btn-small{padding:4px 10px;font-size:12px;}
+.btn-add{padding:5px 12px;font-size:12px;border:1px dashed var(--border);background:transparent;color:var(--text2);cursor:pointer;border-radius:var(--radius-sm);}
+.btn-add:hover{background:var(--surface2);}
+
+/* GRIDS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+
+/* COLLABORATEURS */
+.collab-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);}
+.collab-row:last-child{border-bottom:none;}
+
+/* STAT */
+.stat-card{background:var(--surface2);border-radius:var(--radius-sm);padding:12px 16px;text-align:center;}
+.stat-val{font-size:22px;font-weight:700;}.stat-lbl{font-size:11px;color:var(--text2);margin-top:2px;}
+
+/* EMPTY */
+.empty{text-align:center;padding:2rem;color:var(--text3);font-size:13px;}
+
+/* ALERT */
+.alert{padding:8px 12px;border-radius:var(--radius-sm);font-size:13px;margin-top:8px;}
+.alert-warn{background:#FEF3C7;color:#92400E;}.alert-ok{background:#DCFCE7;color:#166534;}
+
+/* LOCK */
+.lock-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1rem;gap:14px;}
+.lock-icon{width:44px;height:44px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;}
+.lock-icon svg{width:20px;height:20px;stroke:var(--text2);fill:none;stroke-width:1.8;}
+.lock-title{font-size:15px;font-weight:600;}.lock-sub{font-size:13px;color:var(--text2);text-align:center;}
+.lock-input-row{display:flex;gap:8px;width:100%;max-width:280px;}.lock-input-row input{flex:1;}
+.lock-err{font-size:12px;color:#B91C1C;}
+
+/* SECRET */
+.secret-btn{background:none;border:none;cursor:pointer;font-size:11px;color:var(--text3);padding:2px 6px;letter-spacing:2px;}
+.secret-btn:hover{color:var(--text2);}
+.secret-menu{display:none;position:absolute;right:0;top:28px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;min-width:180px;z-index:100;box-shadow:0 4px 16px rgba(0,0,0,.1);}
+.secret-menu.open{display:block;}
+.secret-menu-item{display:block;width:100%;padding:10px 16px;text-align:left;background:none;border:none;cursor:pointer;font-size:13px;color:var(--text);border-bottom:1px solid var(--border);}
+.secret-menu-item:last-child{border-bottom:none;}
+.secret-menu-item:hover{background:var(--surface2);}
+
+/* REMPL */
+.rempl-line{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;}
+.rempl-line-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.rempl-line-num{font-size:12px;font-weight:600;color:var(--text2);}
+
+/* EQUIPE TABS */
+.eq-tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;}
+.eq-tab{padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:transparent;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+.eq-tab.active-eq1{background:var(--eq1l);color:var(--eq1d);border-color:var(--eq1);}
+.eq-tab.active-eq2{background:var(--eq2l);color:var(--eq2d);border-color:var(--eq2);}
+.eq-tab.active-eq3{background:var(--eq3l);color:var(--eq3d);border-color:var(--eq3);}
+.eq-tab.active-eq4{background:var(--eq4l);color:var(--eq4d);border-color:var(--eq4);}
+
+/* GARDE CARD */
+.garde-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.875rem 1rem;margin-bottom:8px;box-shadow:var(--shadow);}
+.garde-card-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+
+/* EQUIPE INDICATOR */
+.eq-line{display:flex;align-items:center;gap:6px;margin-top:2px;}
+.eq-color-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* EQUIPE SECTION HEADER */
+.eq-section-header{display:flex;align-items:center;gap:8px;padding:8px 0;margin-bottom:6px;border-bottom:2px solid var(--border);}
+.eq-section-stripe{width:4px;height:18px;border-radius:2px;}
+.eq-section-title{font-size:13px;font-weight:700;}
+
+/* POMPIER BACKGROUND */
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;
+  background:
+    linear-gradient(135deg, rgba(180,20,20,.07) 0%, rgba(220,80,0,.05) 50%, rgba(180,20,20,.07) 100%),
+    repeating-linear-gradient(45deg, transparent, transparent 60px, rgba(180,20,20,.03) 60px, rgba(180,20,20,.03) 62px);
+  background-color:#F8F9FC;
+}
+.app::before{
+  content:'🚒';position:fixed;bottom:20px;right:20px;font-size:48px;opacity:.06;pointer-events:none;z-index:-1;
+}
+
+/* PLANNING SELECTOR */
+.astreinte-select{border-left:3px solid var(--acc);}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;align-items:center;}
+.filter-lbl{font-size:12px;color:var(--text2);font-weight:500;margin-right:4px;}
+.filter-btn{padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--text2);}
+.filter-btn:hover{background:var(--surface2);}
+.filter-btn.active-all{background:var(--c3);color:#fff;border-color:var(--c3);}
+.filter-btn.active-eq1{background:var(--eq1l);color:var(--eq1d);border-color:var(--eq1);}
+.filter-btn.active-eq2{background:var(--eq2l);color:var(--eq2d);border-color:var(--eq2);}
+.filter-btn.active-eq3{background:var(--eq3l);color:var(--eq3d);border-color:var(--eq3);}
+.filter-btn.active-eq4{background:var(--eq4l);color:var(--eq4d);border-color:var(--eq4);}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ÉCRAN DE CONFIGURATION FIREBASE (affiché au 1er lancement)
+     ═══════════════════════════════════════════════════════════ -->
+<div class="setup-overlay" id="setup-overlay" style="display:none;">
+  <div class="setup-card">
+    <div class="setup-title">🔥 Configuration Firebase</div>
+    <div class="setup-sub">
+      Cette configuration n'est nécessaire qu'une seule fois. Collez simplement
+      votre <strong>URL de base de données Firebase</strong> ci-dessous.
+    </div>
+
+    <div class="setup-step">
+      <strong>Étape 1 —</strong> Allez sur
+      <a href="https://console.firebase.google.com" target="_blank" style="color:#FF9F9F;">console.firebase.google.com</a>
+    </div>
+    <div class="setup-step">
+      <strong>Étape 2 —</strong> Créez un projet (ou ouvrez un projet existant), puis
+      cliquez sur <strong>Realtime Database → Créer une base de données</strong>.
+      Choisissez le mode <strong>Test</strong> (vous pourrez sécuriser plus tard).
+    </div>
+    <div class="setup-step">
+      <strong>Étape 3 —</strong> Copiez l'URL affichée, de la forme :<br>
+      <code>https://MON-PROJET-default-rtdb.europe-west1.firebasedatabase.app</code>
+    </div>
+    <div class="setup-step">
+      <strong>Étape 4 —</strong> Collez cette URL ici et cliquez sur <strong>Connecter</strong>.
+    </div>
+
+    <div class="setup-input-row">
+      <input type="text" id="firebase-url-input"
+        placeholder="https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app"
+        onkeydown="if(event.key==='Enter')connectFirebase()" />
+      <button class="btn btn-primary" onclick="connectFirebase()">Connecter</button>
+    </div>
+    <div id="setup-err" class="setup-err" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     APP PRINCIPALE
+     ═══════════════════════════════════════════════════════════ -->
+<div class="app">
+  <h1>
+    <span class="dot"></span> Planning de garde du CIS de Villars les Dombes
+    <span style="flex:1;"></span>
+    <div style="display:flex;align-items:center;gap:8px;position:relative;">
+      <!-- Badge de synchronisation -->
+      <div id="sync-badge" class="sync-badge sync-loading">
+        <span class="sync-dot"></span>
+        <span id="sync-label">Connexion…</span>
+      </div>
+      <button class="secret-btn" onclick="toggleSecretMenu()" style="font-size:16px;letter-spacing:3px;">···</button>
+      <div class="secret-menu" id="secret-menu">
+        <button class="secret-menu-item" onclick="openHidden('collaborateurs')">Collaborateurs</button>
+        <button class="secret-menu-item" onclick="openHidden('stats')">Statistiques</button>
+        <button class="secret-menu-item" onclick="reconfigureFirebase()" style="color:#F87171;">Reconfigurer Firebase</button>
+      </div>
+    </div>
+  </h1>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('planning')">Planning</button>
+    <button class="tab" onclick="showTab('remplacement')">Remplacements</button>
+  </div>
+
+  <!-- PLANNING -->
+  <div id="section-planning" class="section active">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.875rem;">
+        <span class="card-title" style="margin-bottom:0;">Ajouter une garde</span>
+        <button class="btn btn-small btn-danger" onclick="purgerGardes()" title="Archiver les gardes passées">
+          🗑 Purger les gardes passées
+        </button>
+      </div>
+      <div class="grid2" style="margin-bottom:12px;">
+        <div><label>Type de garde</label>
+          <select id="new-type" onchange="onTypeChanged()">
+            <option value="semaine">Nuit semaine (19h → 7h lendemain)</option>
+            <option value="weekend">Weekend mensuel (ven 19h → lun 7h)</option>
+          </select>
+        </div>
+        <div><label id="date-label">Date de début (jour de la nuit)</label><input type="date" id="new-date" onchange="updateGardePreview()" /></div>
+      </div>
+      <div id="garde-preview" style="display:none;margin-bottom:12px;padding:8px 10px;background:var(--surface2);border-radius:var(--radius-sm);font-size:13px;color:var(--text2);border-left:3px solid var(--acc);"></div>
+      <div class="grid2" style="margin-bottom:12px;">
+        <div>
+          <label>Équipe d'astreinte</label>
+          <select id="new-equipe-astreinte" onchange="onEqAstreinteChanged()" class="astreinte-select">
+            <option value="1">Équipe 1</option>
+            <option value="2">Équipe 2</option>
+            <option value="3">Équipe 3</option>
+            <option value="4">Équipe 4</option>
+          </select>
+        </div>
+        <div>
+          <label>Collaborateur d'astreinte</label>
+          <select id="new-collab"></select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addGarde()">+ Ajouter cette garde</button>
+    </div>
+    <div class="filter-bar" id="filter-bar">
+      <span class="filter-lbl">Filtrer :</span>
+      <button class="filter-btn active-all" onclick="setFilter(0)" id="fbtn-0">Toutes les équipes</button>
+      <button class="filter-btn" onclick="setFilter(1)" id="fbtn-1">Équipe 1</button>
+      <button class="filter-btn" onclick="setFilter(2)" id="fbtn-2">Équipe 2</button>
+      <button class="filter-btn" onclick="setFilter(3)" id="fbtn-3">Équipe 3</button>
+      <button class="filter-btn" onclick="setFilter(4)" id="fbtn-4">Équipe 4</button>
+    </div>
+    <div id="list-gardes"></div>
+  </div>
+
+  <!-- REMPLACEMENTS -->
+  <div id="section-remplacement" class="section">
+    <div class="card">
+      <div class="card-title">Gérer les remplacements d'une garde</div>
+      <div style="margin-bottom:12px;"><label>Sélectionner la garde</label><select id="remp-garde" onchange="onGardeSelected()"></select></div>
+      <div id="remp-garde-info" style="display:none;"></div>
+      <div id="remp-lines-container" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;">
+          <span style="font-size:13px;font-weight:600;">Remplaçants</span>
+          <button class="btn-add" onclick="addRemplLine()">+ Ajouter un remplaçant</button>
+        </div>
+        <div id="remp-lines"></div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="saveRemplacements()">Enregistrer</button></div>
+        <div id="remp-alert"></div>
+      </div>
+    </div>
+    <div id="list-remplacements"></div>
+  </div>
+
+  <!-- COLLABORATEURS -->
+  <div id="section-collaborateurs" class="section">
+    <div id="collab-lock" class="card">
+      <div class="lock-zone">
+        <div class="lock-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="lock-title">Accès restreint</div>
+        <div class="lock-sub">Entrez le mot de passe pour gérer les collaborateurs</div>
+        <div class="lock-input-row">
+          <input type="password" id="collab-pwd-input" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')checkPwd('collaborateurs')" />
+          <button class="btn btn-primary" onclick="checkPwd('collaborateurs')">Valider</button>
+        </div>
+        <div id="collab-pwd-err" class="lock-err" style="display:none;">Mot de passe incorrect</div>
+      </div>
+    </div>
+    <div id="collab-content" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <span style="font-size:15px;font-weight:600;">Collaborateurs</span>
+        <button class="btn btn-small" onclick="lockSection('collaborateurs')">Verrouiller</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Ajouter un collaborateur</div>
+        <div class="grid3" style="margin-bottom:12px;">
+          <div><label>Prénom Nom</label><input type="text" id="new-nom" placeholder="ex: Marie Dupont" /></div>
+          <div><label>Équipe</label>
+            <select id="new-equipe">
+              <option value="1">Équipe 1</option>
+              <option value="2">Équipe 2</option>
+              <option value="3">Équipe 3</option>
+              <option value="4">Équipe 4</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" style="width:100%" onclick="addCollab()">+ Ajouter</button></div>
+        </div>
+      </div>
+      <div id="collab-by-eq"></div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div id="section-stats" class="section">
+    <div id="stats-lock" class="card">
+      <div class="lock-zone">
+        <div class="lock-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="lock-title">Accès restreint</div>
+        <div class="lock-sub">Entrez le mot de passe pour consulter les statistiques</div>
+        <div class="lock-input-row">
+          <input type="password" id="stats-pwd-input" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')checkPwd('stats')" />
+          <button class="btn btn-primary" onclick="checkPwd('stats')">Valider</button>
+        </div>
+        <div id="stats-pwd-err" class="lock-err" style="display:none;">Mot de passe incorrect</div>
+      </div>
+    </div>
+    <div id="stats-content" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <span style="font-size:15px;font-weight:600;">Statistiques</span>
+        <button class="btn btn-small" onclick="lockSection('stats')">Verrouiller</button>
+      </div>
+      <div id="stats-grid" class="grid4" style="margin-bottom:1rem;"></div>
+      <div id="stats-by-eq"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+//  FIREBASE REST API — pas de SDK, fonctionne en fichier local
+// ════════════════════════════════════════════════════════════════
+
+const STORAGE_KEY = 'cis_firebase_url';
+const PWD = '32690';
+
+let FIREBASE_URL = localStorage.getItem(STORAGE_KEY) || '';
+
+// Données en mémoire (synchronisées depuis Firebase)
+let collaborateurs = [];
+let gardes         = [];
+let gardesArchive  = [];
+let remplacements  = {};
+let nextId         = 200;
+
+let currentGardeId = null;
+let tempLines = [];
+let filtreEquipe = 0;
+
+// Polling : intervalle de rafraîchissement (ms)
+const POLL_INTERVAL = 5000;
+let pollTimer = null;
+let lastEtag = null; // pour détecter les changements
+
+const LOCK_CFG = {
+  collaborateurs:{lock:'collab-lock',content:'collab-content',input:'collab-pwd-input',err:'collab-pwd-err'},
+  stats:{lock:'stats-lock',content:'stats-content',input:'stats-pwd-input',err:'stats-pwd-err'},
+};
+const EQ_NAMES   = {1:'Équipe 1',2:'Équipe 2',3:'Équipe 3',4:'Équipe 4'};
+const EQ_STRIPES = {1:'#2A9D8F',2:'#E9C46A',3:'#E76F51',4:'#534AB7'};
+
+// ── Helpers ────────────────────────────────────────────────────
+function avClass(eq){return`av${eq}`;}
+function badgeClass(eq){return`b-eq${eq}`;}
+function initials(n){return n.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);}
+function fmtDate(d){if(!d)return'—';return new Date(d+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'short'});}
+
+// ── SYNC BADGE ─────────────────────────────────────────────────
+function setSyncStatus(status, label){
+  const badge = document.getElementById('sync-badge');
+  const lbl   = document.getElementById('sync-label');
+  badge.className = 'sync-badge sync-' + status;
+  lbl.textContent = label;
+}
+
+// ════════════════════════════════════════════════════════════════
+//  FIREBASE REST
+// ════════════════════════════════════════════════════════════════
+
+function dbUrl(){ return FIREBASE_URL.replace(/\/$/, '') + '/planning.json'; }
+
+async function fbGet(){
+  const r = await fetch(dbUrl());
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  const data = await r.json();
+  return data;
+}
+
+async function fbSet(data){
+  const r = await fetch(dbUrl(), {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+}
+
+// ── Charger les données depuis Firebase ────────────────────────
+async function loadFromFirebase(){
+  try {
+    setSyncStatus('loading', 'Chargement…');
+    const data = await fbGet();
+    if(data){
+      collaborateurs = data.collaborateurs || getDefaultCollaborateurs();
+      gardes         = data.gardes         || [];
+      gardesArchive  = data.gardesArchive  || [];
+      remplacements  = data.remplacements  || {};
+      nextId         = data.nextId         || 200;
+    } else {
+      // Première fois : initialiser avec les données par défaut
+      collaborateurs = getDefaultCollaborateurs();
+      gardes = []; gardesArchive = []; remplacements = {}; nextId = 200;
+      await saveToFirebase();
+    }
+    setSyncStatus('ok', 'Synchronisé');
+    refreshAll();
+  } catch(e) {
+    setSyncStatus('error', 'Erreur connexion');
+    showToast('⚠ Impossible de joindre Firebase');
+  }
+}
+
+// ── Sauvegarder vers Firebase ──────────────────────────────────
+async function saveToFirebase(){
+  try {
+    setSyncStatus('loading', 'Sauvegarde…');
+    await fbSet({collaborateurs, gardes, gardesArchive, remplacements, nextId});
+    setSyncStatus('ok', 'Synchronisé');
+    showToast('✓ Données sauvegardées');
+    lastEtag = Date.now(); // forcer la prochaine poll à recharger
+  } catch(e) {
+    setSyncStatus('error', 'Erreur sauvegarde');
+    showToast('⚠ Erreur lors de la sauvegarde');
+  }
+}
+
+// ── Polling : vérifie si les données ont changé ─────────────────
+async function pollFirebase(){
+  if(!FIREBASE_URL) return;
+  try {
+    // Utilise un timestamp pour forcer le rechargement sans cache
+    const r = await fetch(dbUrl() + '?t=' + Date.now());
+    if(!r.ok) return;
+    const data = await r.json();
+    if(!data) return;
+    const remoteHash = JSON.stringify({
+      g: (data.gardes||[]).length,
+      a: (data.gardesArchive||[]).length,
+      c: (data.collaborateurs||[]).length,
+      nid: data.nextId
+    });
+    const localHash = JSON.stringify({
+      g: gardes.length,
+      a: gardesArchive.length,
+      c: collaborateurs.length,
+      nid: nextId
+    });
+    if(remoteHash !== localHash){
+      collaborateurs = data.collaborateurs || [];
+      gardes         = data.gardes         || [];
+      gardesArchive  = data.gardesArchive  || [];
+      remplacements  = data.remplacements  || {};
+      nextId         = data.nextId         || 200;
+      refreshAll();
+      setSyncStatus('ok', 'Mis à jour ✓');
+      setTimeout(() => setSyncStatus('ok', 'Synchronisé'), 2000);
+    }
+  } catch(e) {
+    setSyncStatus('error', 'Hors ligne');
+  }
+}
+
+function startPolling(){
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(pollFirebase, POLL_INTERVAL);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  CONFIGURATION FIREBASE
+// ════════════════════════════════════════════════════════════════
+
+function showSetup(){
+  document.getElementById('setup-overlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('firebase-url-input').focus(), 100);
+}
+
+function reconfigureFirebase(){
+  document.getElementById('secret-menu').classList.remove('open');
+  localStorage.removeItem(STORAGE_KEY);
+  FIREBASE_URL = '';
+  showSetup();
+}
+
+async function connectFirebase(){
+  const raw = document.getElementById('firebase-url-input').value.trim();
+  const err = document.getElementById('setup-err');
+  err.style.display = 'none';
+
+  if(!raw || !raw.startsWith('https://')){
+    err.textContent = 'URL invalide. Elle doit commencer par https://';
+    err.style.display = 'block';
+    return;
+  }
+
+  // Tester la connexion
+  try {
+    setSyncStatus('loading', 'Test connexion…');
+    const testUrl = raw.replace(/\/$/, '') + '/planning.json';
+    const r = await fetch(testUrl);
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+
+    // OK — sauvegarder et démarrer
+    FIREBASE_URL = raw.replace(/\/$/, '');
+    localStorage.setItem(STORAGE_KEY, FIREBASE_URL);
+    document.getElementById('setup-overlay').style.display = 'none';
+    await loadFromFirebase();
+    startPolling();
+  } catch(e) {
+    err.textContent = 'Connexion impossible (' + e.message + '). Vérifiez l\'URL et les règles de la base.';
+    err.style.display = 'block';
+    setSyncStatus('error', 'Erreur connexion');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+//  DONNÉES PAR DÉFAUT
+// ════════════════════════════════════════════════════════════════
+function getDefaultCollaborateurs(){
+  return [
+    {id:1,nom:"Alice Martin",equipe:1},{id:2,nom:"Bruno Legrand",equipe:1},
+    {id:3,nom:"Claire Moreau",equipe:1},{id:4,nom:"David Petit",equipe:1},
+    {id:5,nom:"Emma Bernard",equipe:1},{id:6,nom:"François Dubois",equipe:1},
+    {id:7,nom:"Gina Leroy",equipe:1},{id:8,nom:"Hugo Thomas",equipe:1},
+    {id:9,nom:"Inès Roux",equipe:1},{id:10,nom:"Julien Simon",equipe:1},
+    {id:11,nom:"Karen Blanc",equipe:2},{id:12,nom:"Luc Noir",equipe:2},
+    {id:13,nom:"Mia Vert",equipe:2},{id:14,nom:"Nathan Gris",equipe:2},
+    {id:15,nom:"Olivia Brun",equipe:2},{id:16,nom:"Paul Rouge",equipe:2},
+    {id:17,nom:"Quentin Bleu",equipe:2},{id:18,nom:"Rachel Jaune",equipe:2},
+    {id:19,nom:"Sylvain Beige",equipe:2},{id:20,nom:"Tania Rose",equipe:2},
+    {id:21,nom:"Ugo Violet",equipe:3},{id:22,nom:"Valeria Gris",equipe:3},
+    {id:23,nom:"William Blanc",equipe:3},{id:24,nom:"Xénia Vert",equipe:3},
+    {id:25,nom:"Yann Noir",equipe:3},{id:26,nom:"Zoé Brun",equipe:3},
+    {id:27,nom:"Arnaud Bleu",equipe:3},{id:28,nom:"Béatrice Rouge",equipe:3},
+    {id:29,nom:"Cédric Jaune",equipe:3},{id:30,nom:"Diane Rose",equipe:3},
+    {id:31,nom:"Edouard Vert",equipe:4},{id:32,nom:"Florence Gris",equipe:4},
+    {id:33,nom:"Gabriel Blanc",equipe:4},{id:34,nom:"Hélène Noir",equipe:4},
+    {id:35,nom:"Igor Brun",equipe:4},{id:36,nom:"Juliette Bleu",equipe:4},
+    {id:37,nom:"Kevin Rouge",equipe:4},{id:38,nom:"Léa Jaune",equipe:4},
+    {id:39,nom:"Marc Rose",equipe:4},{id:40,nom:"Nina Violet",equipe:4}
+  ];
+}
+
+// ════════════════════════════════════════════════════════════════
+//  LOGIQUE MÉTIER (identique à l'original)
+// ════════════════════════════════════════════════════════════════
+
+function toggleSecretMenu(){document.getElementById('secret-menu').classList.toggle('open');}
+document.addEventListener('click',function(e){
+  const menu=document.getElementById('secret-menu');
+  if(menu&&!menu.contains(e.target)&&!e.target.classList.contains('secret-btn'))menu.classList.remove('open');
+});
+
+function checkPwd(name){
+  const cfg=LOCK_CFG[name];
+  const val=document.getElementById(cfg.input).value;
+  if(val===PWD){
+    document.getElementById(cfg.lock).style.display='none';
+    document.getElementById(cfg.content).style.display='block';
+    document.getElementById(cfg.input).value='';
+    document.getElementById(cfg.err).style.display='none';
+    if(name==='stats')renderStats();
+    if(name==='collaborateurs')renderCollabs();
+  } else {
+    document.getElementById(cfg.err).style.display='block';
+    document.getElementById(cfg.input).value='';
+  }
+}
+
+function lockSection(name){
+  const cfg=LOCK_CFG[name];
+  document.getElementById(cfg.lock).style.display='block';
+  document.getElementById(cfg.content).style.display='none';
+  showTab('planning');
+}
+
+function onTypeChanged(){
+  const type=document.getElementById('new-type').value;
+  document.getElementById('date-label').textContent=
+    type==='semaine'?'Date de début (jour de la nuit)':'Date du vendredi';
+  document.getElementById('new-date').value='';
+  document.getElementById('garde-preview').style.display='none';
+}
+
+function addDays(dateStr,n){
+  const parts=dateStr.split('-');
+  const d=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2])+n);
+  const mm=String(d.getMonth()+1).padStart(2,'0');
+  const dd=String(d.getDate()).padStart(2,'0');
+  return`${d.getFullYear()}-${mm}-${dd}`;
+}
+
+function gardeHoraires(type,dateDebut){
+  const fin=addDays(dateDebut, type==='weekend'?3:1);
+  return{dateDebut,heureDebut:'19:00',dateFin:fin,heureFin:'07:00'};
+}
+
+function updateGardePreview(){
+  const type=document.getElementById('new-type').value;
+  const date=document.getElementById('new-date').value;
+  const prev=document.getElementById('garde-preview');
+  if(!date){prev.style.display='none';return;}
+  const h=gardeHoraires(type,date);
+  prev.style.display='block';
+  prev.innerHTML=`<strong>Créneau :</strong> ${fmtDate(h.dateDebut)} à ${h.heureDebut} → ${fmtDate(h.dateFin)} à ${h.heureFin}`;
+}
+
+function onEqAstreinteChanged(){
+  const eq=parseInt(document.getElementById('new-equipe-astreinte').value);
+  const collabs=collaborateurs.filter(c=>c.equipe===eq);
+  fillSelect('new-collab',collabs,c=>c.id,c=>c.nom,'— choisir —');
+}
+
+function fillSelect(id,items,valFn,lblFn,def){
+  const s=document.getElementById(id);if(!s)return;
+  s.innerHTML=def?`<option value="">${def}</option>`:'';
+  items.forEach(i=>{const o=document.createElement('option');o.value=valFn(i);o.textContent=lblFn(i);s.appendChild(o);});
+}
+
+function refreshSelects(){
+  onEqAstreinteChanged();
+  fillSelect('remp-garde',gardes,g=>g.id,g=>{
+    const c=collaborateurs.find(x=>x.id===g.collabId);
+    const r=remplacements[g.id];
+    return`${fmtDate(g.date)} [${g.type}] — ${EQ_NAMES[g.equipeAstreinte]||''} · ${c?c.nom:'?'}${r&&r.length?' · '+r.length+' rempl.':''}`;
+  },'— choisir une garde —');
+}
+
+// ── GARDES ─────────────────────────────────────────────────────
+async function addGarde(){
+  const type=document.getElementById('new-type').value;
+  const date=document.getElementById('new-date').value;
+  const collabId=parseInt(document.getElementById('new-collab').value);
+  const equipeAstreinte=parseInt(document.getElementById('new-equipe-astreinte').value);
+  if(!date||!collabId)return;
+  if(type==='weekend'){
+    const dow=new Date(date+'T00:00:00').getDay();
+    if(dow!==5){alert('Pour un weekend, veuillez choisir un vendredi.');return;}
+  }
+  const h=gardeHoraires(type,date);
+  gardes.push({id:++nextId,type,date,collabId,equipeAstreinte,...h});
+  gardes.sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('new-date').value='';
+  document.getElementById('garde-preview').style.display='none';
+  refreshAll();
+  await saveToFirebase();
+}
+
+async function removeGarde(id){
+  gardes=gardes.filter(g=>g.id!==id);
+  delete remplacements[id];
+  refreshAll();
+  await saveToFirebase();
+}
+
+async function purgerGardes(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const passees=gardes.filter(g=>new Date((g.dateFin||g.date)+'T00:00:00')<today);
+  if(!passees.length)return;
+  passees.forEach(g=>gardesArchive.push({...g,archived:true}));
+  gardes=gardes.filter(g=>new Date((g.dateFin||g.date)+'T00:00:00')>=today);
+  refreshAll();
+  await saveToFirebase();
+  showToast(`✓ ${passees.length} garde${passees.length>1?'s':''} archivée${passees.length>1?'s':''}`);
+}
+
+// ── FILTRE ─────────────────────────────────────────────────────
+function setFilter(eq){
+  filtreEquipe=eq;
+  document.querySelectorAll('.filter-btn').forEach((b,i)=>{
+    b.className='filter-btn';
+    if(i===eq)b.classList.add(eq===0?'active-all':`active-eq${eq}`);
+  });
+  renderGardes();
+}
+
+// ── RENDER GARDES ──────────────────────────────────────────────
+function renderGardes(){
+  const el=document.getElementById('list-gardes');if(!el)return;
+  const filtered=filtreEquipe===0?gardes:gardes.filter(g=>g.equipeAstreinte===filtreEquipe);
+  if(!filtered.length){
+    el.innerHTML=`<div class="empty">${filtreEquipe===0?'Aucune garde planifiée.':'Aucune garde pour cette équipe.'}</div>`;
+    return;
+  }
+  el.innerHTML=filtered.map(g=>{
+    const c=collaborateurs.find(x=>x.id===g.collabId);
+    const lines=remplacements[g.id]||[];
+    const eqColor=EQ_STRIPES[g.equipeAstreinte]||'#888';
+    return`<div class="garde-card" style="border-left:3px solid ${eqColor}">
+      <div class="garde-card-header">
+        <span class="badge b-${g.type}">${g.type==='semaine'?'Nuit semaine':'Weekend'}</span>
+        <span style="font-size:12px;color:var(--text2);">${fmtDate(g.date)}</span>
+        <span class="badge b-eq${g.equipeAstreinte}">${EQ_NAMES[g.equipeAstreinte]||''}</span>
+        <span style="flex:1;"></span>
+        ${lines.length?`<span class="badge b-warn">${lines.length} remplaçant${lines.length>1?'s':''}</span>`:'<span class="badge b-ok">Confirmée</span>'}
+        <button class="btn btn-danger btn-small" onclick="removeGarde(${g.id})">Supprimer</button>
+      </div>
+      <div class="eq-line">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${eqColor}" stroke-width="2.2" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div class="avatar av${g.equipeAstreinte}" style="width:26px;height:26px;font-size:10px;">${c?initials(c.nom):'?'}</div>
+        <span style="font-size:13px;font-weight:500;">${c?c.nom:'Inconnu'}</span>
+        <span style="font-size:12px;color:var(--text2);">${fmtDate(g.date)} ${g.heureDebut||'19:00'} → ${fmtDate(g.dateFin)} ${g.heureFin||'07:00'}</span>
+      </div>
+      ${lines.length?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+        ${lines.map(l=>{
+          const rc=collaborateurs.find(x=>x.id==l.remplacantId);
+          return`<div style="padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:8px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2" style="flex-shrink:0;margin-top:3px;"><path d="M16 3h5v5"/><path d="M21 3l-7 7"/><path d="M8 21H3v-5"/><path d="M3 21l7-7"/></svg>
+            <div class="avatar ${rc?avClass(rc.equipe):'av1'}" style="width:24px;height:24px;font-size:10px;margin-top:1px;">${rc?initials(rc.nom):'?'}</div>
+            <div>
+              <span style="font-size:13px;font-weight:500;">${rc?rc.nom:'?'}</span>
+              <span class="badge ${rc?badgeClass(rc.equipe):'b-eq1'}" style="margin-left:4px;">${EQ_NAMES[rc?rc.equipe:1]||''}</span>
+              <div style="font-size:12px;color:var(--text2);margin-top:2px;">${l.dateDebut?fmtDate(l.dateDebut):''} ${l.heureDebut||''} → ${l.dateFin?fmtDate(l.dateFin):''} ${l.heureFin||''}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── REMPLACEMENTS ──────────────────────────────────────────────
+function onGardeSelected(){
+  const id=parseInt(document.getElementById('remp-garde').value);
+  currentGardeId=id||null;
+  const g=gardes.find(x=>x.id===id);
+  const info=document.getElementById('remp-garde-info');
+  const cont=document.getElementById('remp-lines-container');
+  if(!g){info.style.display='none';cont.style.display='none';return;}
+  const c=collaborateurs.find(x=>x.id===g.collabId);
+  info.style.display='block';
+  const eqColor=EQ_STRIPES[g.equipeAstreinte]||'#888';
+  info.innerHTML=`<div style="padding:8px 10px;background:var(--surface2);border-radius:var(--radius-sm);font-size:13px;color:var(--text2);margin-bottom:8px;border-left:3px solid ${eqColor}">
+    <span class="badge b-${g.type}" style="margin-right:6px;">${g.type==='semaine'?'Nuit semaine':'Weekend'}</span>
+    <span class="badge b-eq${g.equipeAstreinte}" style="margin-right:6px;">${EQ_NAMES[g.equipeAstreinte]||''}</span>
+    ${fmtDate(g.date)} &nbsp;·&nbsp; ${c?c.nom:'?'} &nbsp;·&nbsp; ${fmtDate(g.date)} ${g.heureDebut||'19:00'} → ${fmtDate(g.dateFin)} ${g.heureFin||'07:00'}
+  </div>`;
+  cont.style.display='block';
+  tempLines=JSON.parse(JSON.stringify(remplacements[id]||[]));
+  if(!tempLines.length)tempLines.push(newLine(g));
+  renderRemplLines(g.equipeAstreinte,g.collabId);
+}
+
+function newLine(g){
+  return{uid:++nextId,remplacantId:'',dateDebut:g?g.date:'',heureDebut:g?g.heureDebut:'19:00',dateFin:g?g.dateFin:'',heureFin:g?g.heureFin:'07:00'};
+}
+function addRemplLine(){
+  const g=gardes.find(x=>x.id===currentGardeId);
+  tempLines.push(newLine(g));
+  renderRemplLines(g?g.equipeAstreinte:null,g?g.collabId:null);
+}
+function removeLine(uid){
+  tempLines=tempLines.filter(l=>l.uid!==uid);
+  const g=gardes.find(x=>x.id===currentGardeId);
+  if(!tempLines.length)tempLines.push(newLine(g));
+  renderRemplLines(g?g.equipeAstreinte:null,g?g.collabId:null);
+}
+function lineVal(uid,field,val){const l=tempLines.find(x=>x.uid===uid);if(l)l[field]=val;}
+
+function renderRemplLines(equipeAstreinte,collabId){
+  const collabDeGarde=collaborateurs.find(c=>c.id===collabId);
+  const equipeBloquee=collabDeGarde?collabDeGarde.equipe:equipeAstreinte;
+  const rempla=collaborateurs.filter(c=>c.equipe!==equipeBloquee);
+  const optsGrouped=[1,2,3,4].filter(eq=>eq!==equipeBloquee).map(eq=>{
+    const members=rempla.filter(c=>c.equipe===eq);
+    if(!members.length)return'';
+    return`<optgroup label="${EQ_NAMES[eq]}">${members.map(c=>`<option value="${c.id}">${c.nom}</option>`).join('')}</optgroup>`;
+  }).join('');
+  document.getElementById('remp-lines').innerHTML=tempLines.map((l,i)=>`
+    <div class="rempl-line">
+      <div class="rempl-line-header">
+        <span class="rempl-line-num">Remplaçant ${i+1}</span>
+        ${tempLines.length>1?`<button class="btn btn-danger btn-small" onclick="removeLine(${l.uid})">Retirer</button>`:''}
+      </div>
+      <div style="margin-bottom:8px;"><label>Collaborateur (autre équipe)</label>
+        <select onchange="lineVal(${l.uid},'remplacantId',this.value)">
+          <option value="">— choisir —</option>
+          ${optsGrouped.replace(`value="${l.remplacantId}"`,`value="${l.remplacantId}" selected`)}
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;">
+        <div><label>Début</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div><label style="font-size:11px;">Date</label><input type="date" value="${l.dateDebut}" onchange="lineVal(${l.uid},'dateDebut',this.value)" /></div>
+            <div><label style="font-size:11px;">Heure</label><input type="time" value="${l.heureDebut}" onchange="lineVal(${l.uid},'heureDebut',this.value)" /></div>
+          </div>
+        </div>
+        <div style="text-align:center;padding-bottom:6px;color:var(--text2);font-size:18px;">→</div>
+        <div><label>Fin</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div><label style="font-size:11px;">Date</label><input type="date" value="${l.dateFin}" onchange="lineVal(${l.uid},'dateFin',this.value)" /></div>
+            <div><label style="font-size:11px;">Heure</label><input type="time" value="${l.heureFin}" onchange="lineVal(${l.uid},'heureFin',this.value)" /></div>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function saveRemplacements(){
+  const al=document.getElementById('remp-alert');
+  for(const l of tempLines){
+    if(!l.remplacantId){al.innerHTML='<div class="alert alert-warn">Choisissez un remplaçant pour chaque ligne.</div>';setTimeout(()=>al.innerHTML='',3000);return;}
+    if(!l.dateDebut||!l.dateFin){al.innerHTML='<div class="alert alert-warn">Renseignez les dates de début et de fin.</div>';setTimeout(()=>al.innerHTML='',3000);return;}
+  }
+  remplacements[currentGardeId]=JSON.parse(JSON.stringify(tempLines));
+  al.innerHTML='<div class="alert alert-ok">Remplacements enregistrés.</div>';
+  setTimeout(()=>al.innerHTML='',3000);
+  refreshAll();
+  await saveToFirebase();
+}
+
+// ── RENDER REMPLACEMENTS LIST ──────────────────────────────────
+function renderRemplacements(){
+  const el=document.getElementById('list-remplacements');if(!el)return;
+  const allRempl=gardes.flatMap(g=>(remplacements[g.id]||[]).map(l=>({...l,garde:g})));
+  if(!allRempl.length){el.innerHTML='<div class="empty">Aucun remplacement enregistré.</div>';return;}
+  el.innerHTML='<div class="card"><div class="card-header"><span class="card-title">Récapitulatif des remplacements</span></div>'
+    +allRempl.map(r=>{
+      const g=r.garde;
+      const orig=collaborateurs.find(x=>x.id===g.collabId);
+      const remp=collaborateurs.find(x=>x.id==r.remplacantId);
+      return`<div class="collab-row">
+        <div class="avatar ${remp?avClass(remp.equipe):'av1'}" style="width:26px;height:26px;font-size:10px;">${remp?initials(remp.nom):'?'}</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;">${fmtDate(g.date)} · <span style="font-weight:600;">${orig?orig.nom:'?'}</span> <span style="color:var(--text2);">(${EQ_NAMES[g.equipeAstreinte]||''})</span> → ${remp?remp.nom:'?'} <span style="color:var(--text2);">(${EQ_NAMES[remp?remp.equipe:1]||''})</span></div>
+          <div style="font-size:12px;color:var(--text2);">${r.dateDebut?fmtDate(r.dateDebut):''} ${r.heureDebut||''} → ${r.dateFin?fmtDate(r.dateFin):''} ${r.heureFin||''}</div>
+        </div>
+      </div>`;
+    }).join('')+'</div>';
+}
+
+// ── RENDER COLLABS ─────────────────────────────────────────────
+function renderCollabs(){
+  const el=document.getElementById('collab-by-eq');if(!el)return;
+  el.innerHTML=[1,2,3,4].map(eq=>{
+    const members=collaborateurs.filter(c=>c.equipe===eq);
+    const stripe=EQ_STRIPES[eq];
+    return`<div class="card">
+      <div class="eq-section-header">
+        <div class="eq-section-stripe" style="background:${stripe};"></div>
+        <span class="eq-section-title">${EQ_NAMES[eq]}</span>
+        <span style="font-size:12px;color:var(--text2);margin-left:4px;">${members.length} membre${members.length>1?'s':''}</span>
+      </div>
+      ${members.length?members.map(c=>`<div class="collab-row">
+        <div class="avatar ${avClass(c.equipe)}">${initials(c.nom)}</div>
+        <div style="flex:1;font-size:14px;">${c.nom}</div>
+        <span class="badge ${badgeClass(c.equipe)}">${EQ_NAMES[c.equipe]}</span>
+        <button class="btn btn-danger btn-small" onclick="removeCollab(${c.id})">Retirer</button>
+      </div>`).join(''):'<div class="empty">Aucun membre</div>'}
+    </div>`;
+  }).join('');
+}
+
+async function addCollab(){
+  const nom=document.getElementById('new-nom').value.trim();
+  const eq=parseInt(document.getElementById('new-equipe').value);
+  if(!nom)return;
+  collaborateurs.push({id:++nextId,nom,equipe:eq});
+  document.getElementById('new-nom').value='';
+  renderCollabs();refreshSelects();
+  await saveToFirebase();
+}
+
+async function removeCollab(id){
+  collaborateurs=collaborateurs.filter(c=>c.id!==id);
+  renderCollabs();refreshSelects();
+  await saveToFirebase();
+}
+
+// ── RENDER STATS ───────────────────────────────────────────────
+function renderStats(){
+  const sg=document.getElementById('stats-grid');const sb=document.getElementById('stats-by-eq');
+  if(!sg||!sb)return;
+  const toutesGardes=[...gardes,...gardesArchive];
+  const totalRempl=toutesGardes.reduce((a,g)=>a+(remplacements[g.id]||[]).length,0);
+  sg.innerHTML=[
+    {v:gardes.length,l:'Gardes à venir'},
+    {v:gardesArchive.length,l:'Gardes archivées'},
+    {v:toutesGardes.length,l:'Total gardes'},
+    {v:totalRempl,l:'Remplacements'},
+  ].map(s=>`<div class="stat-card"><div class="stat-val">${s.v}</div><div class="stat-lbl">${s.l}</div></div>`).join('');
+
+  sb.innerHTML=[1,2,3,4].map(eq=>{
+    const members=collaborateurs.filter(c=>c.equipe===eq);
+    const counts={};
+    members.forEach(c=>{counts[c.id]={nom:c.nom,total:0,remplacé:0};});
+    toutesGardes.filter(g=>g.equipeAstreinte===eq).forEach(g=>{
+      if(!counts[g.collabId])return;
+      counts[g.collabId].total++;
+      if((remplacements[g.id]||[]).length)counts[g.collabId].remplacé++;
+    });
+    const rows=Object.values(counts).sort((a,b)=>b.total-a.total);
+    const maxTotal=Math.max(...rows.map(r=>r.total),1);
+    const stripe=EQ_STRIPES[eq];
+    return`<div class="card" style="margin-bottom:1rem;">
+      <div class="eq-section-header">
+        <div class="eq-section-stripe" style="background:${stripe};"></div>
+        <span class="eq-section-title">${EQ_NAMES[eq]}</span>
+        <span style="font-size:12px;color:var(--text2);margin-left:4px;">${toutesGardes.filter(g=>g.equipeAstreinte===eq).length} garde${toutesGardes.filter(g=>g.equipeAstreinte===eq).length>1?'s':''}</span>
+      </div>
+      ${rows.length?rows.map(r=>{
+        const pct=Math.round((r.total/maxTotal)*100);
+        return`<div style="padding:7px 0;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:13px;">${r.nom}</span>
+            <span style="font-size:12px;color:var(--text2);">${r.total} garde${r.total>1?'s':''} (${r.remplacé} rempl.)</span>
+          </div>
+          <div style="background:var(--surface2);border-radius:4px;height:5px;">
+            <div style="background:${stripe};height:5px;border-radius:4px;width:${pct}%;min-width:${pct>0?'4px':'0'};transition:width .3s;"></div>
+          </div>
+        </div>`;
+      }).join(''):'<div class="empty" style="padding:1rem 0;">Aucune donnée</div>'}
+    </div>`;
+  }).join('');
+}
+
+// ── TABS ───────────────────────────────────────────────────────
+function showTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',['planning','remplacement'][i]===name);
+  });
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+  refreshAll();
+}
+
+function openHidden(name){
+  document.getElementById('secret-menu').classList.remove('open');
+  const cfg=LOCK_CFG[name];
+  document.getElementById(cfg.lock).style.display='block';
+  document.getElementById(cfg.content).style.display='none';
+  document.getElementById(cfg.input).value='';
+  document.getElementById(cfg.err).style.display='none';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+}
+
+// ── TOAST ──────────────────────────────────────────────────────
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='toast';
+    t.style.cssText='position:fixed;bottom:24px;right:24px;background:#1A1A2E;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transition:opacity .25s;box-shadow:0 4px 16px rgba(0,0,0,.2);';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity='0',2500);
+}
+
+function refreshAll(){refreshSelects();renderGardes();renderRemplacements();}
+
+// ════════════════════════════════════════════════════════════════
+//  INITIALISATION
+// ════════════════════════════════════════════════════════════════
+(async function init(){
+  if(!FIREBASE_URL){
+    showSetup();
+  } else {
+    await loadFromFirebase();
+    startPolling();
+  }
+})();
+</script>
+</body>
+</html>
